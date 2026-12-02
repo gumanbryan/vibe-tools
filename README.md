@@ -6,6 +6,12 @@
 
 [開啟網站](https://gumanbryan.github.io/vibe-tools/) · [使用說明](docs/USER_GUIDE.md) · [計算規則](docs/CALCULATIONS.md) · [更新紀錄](CHANGELOG.md)
 
+## 網站預覽
+
+**以下為模擬帳本畫面，僅供功能展示，非本人實際持倉與投資績效。**
+
+![日見資產總覽：模擬帳本的股票市值分布、淨值與槓桿資訊](docs/images/asset-overview-demo.png)
+
 ## 為什麼做這個工具
 
 查看券商帳戶時，我希望能同時知道：目前持有哪些股票、完整部位有多大、扣掉負債後還有多少淨資產，以及現金在交割後如何變動。
