@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("first visitor builds own book or loads independent demo, six pages work", async ({
+test("first visitor builds own book or loads independent demo, seven pages work", async ({
   page,
   browser,
 }) => {
@@ -19,6 +19,7 @@ test("first visitor builds own book or loads independent demo, six pages work", 
     "帳務與費用",
     "大盤與題材",
     "處置股策略",
+    "ETF 當沖策略",
     "設定與備份",
   ]) {
     await page.getByRole("link", { name, exact: true }).click();

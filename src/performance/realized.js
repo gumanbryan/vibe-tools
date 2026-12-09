@@ -22,12 +22,12 @@ export function finalizeRealized(parts,trade){
  const supported=result.length>0&&result.every(p=>p.profit!=null),capital=supported?sum(result.map(p=>p.investedCapital)):null,profit=supported?sum(result.map(p=>p.profit)):null;
  return {realizedParts:result,realizedProfit:profit?.toString()??null,investedCapital:capital?.toString()??null,realizedReturn:capital?.gt(0)?profit.div(capital).toString():null};
 }
-export function strategySummary(snapshot){
+export function strategySummary(snapshot,strategyId='disposition'){
  const records=(snapshot.tradeDetails??[]).flatMap(t=>{
-  const parts=(t.realizedParts??[]).filter(p=>p.strategyId==='disposition'&&p.profit!=null);if(!parts.length)return [];
+  const parts=(t.realizedParts??[]).filter(p=>p.strategyId===strategyId&&p.profit!=null);if(!parts.length)return [];
   const profit=sum(parts.map(p=>p.profit)),capital=sum(parts.map(p=>p.investedCapital));
   return [{id:t.id,date:t.date,accountId:t.accountId,code:t.code,qty:sum(parts.map(p=>p.qty)).toString(),profit:profit.toString(),capital:capital.toString(),return:capital.gt(0)?profit.div(capital).toString():null,parts}];
  });
  const profit=sum(records.map(r=>r.profit)),capital=sum(records.map(r=>r.capital));
- return {records,profit:profit.toString(),capital:capital.toString(),return:capital.gt(0)?profit.div(capital).toString():null,wins:records.filter(r=>dec(r.profit).gt(0)).length,positions:(snapshot.positions??[]).filter(p=>p.strategyId==='disposition')};
+ return {records,profit:profit.toString(),capital:capital.toString(),return:capital.gt(0)?profit.div(capital).toString():null,wins:records.filter(r=>dec(r.profit).gt(0)).length,positions:(snapshot.positions??[]).filter(p=>p.strategyId===strategyId)};
 }

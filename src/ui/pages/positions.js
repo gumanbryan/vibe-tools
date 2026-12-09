@@ -1,3 +1,4 @@
+import {strategyName} from '../../domain/strategies.js';
 import {
   E,
   num,
@@ -68,7 +69,7 @@ export function positions(v) {
          const d = v.latest?.tradeDetails?.find((x) => x.id === t.id);
          return [
            E(t.date),
-           `<strong>${E(t.code)}</strong> ${E(v.securityName(t.code))}${t.strategyId==='disposition'?'<small class="block">處置股策略</small>':(d?.realizedParts??[]).some(p=>p.strategyId==='disposition')?'<small class="block">含策略部位</small>':''}`,
+           `<strong>${E(t.code)}</strong> ${E(v.securityName(t.code))}${[...new Set([t.strategyId,...(d?.realizedParts??[]).map(p=>p.strategyId)].filter(Boolean))].map(id=>`<small class="block">${E(strategyName(id))}</small>`).join('')}`,
            E(
              (t.dayType==='cash-day'?`現股當沖${t.side==='buy'?'買進':'賣出'}`:t.dayType) ||
                `${credit[t.creditType]}${t.side === "buy" ? "買進" : "賣出"}`,

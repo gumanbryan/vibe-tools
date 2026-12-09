@@ -1,3 +1,5 @@
+import {wireStrategyChoices} from './pages/strategy.js';
+import {isEtf} from '../domain/strategies.js';
 import {dayBuyCandidates} from '../ledger/daytrade-ticket.js';
 import {E} from './helpers.js';
 import {dec} from '../domain/money.js';
@@ -7,6 +9,7 @@ import {DEFAULT_PROFILE} from '../ledger/fees.js';
 // or leak old overrides into the transaction after changing its type.
 export function wireTradeForm(form,{accounts,securities,book,original},validate){
  const el=form.elements;
+ wireStrategyChoices(form);
  const feeExplanation=form.querySelector("[data-fee-description]")?.innerHTML;
  form.classList.add('trade-form');
  const initial=el.dayType.value==='cash-day'&&el.creditType.value==='cash'?'cash-day':!el.dayType.value&&['cash','margin'].includes(el.creditType.value)?`${el.creditType.value}-${el.side.value}`:'other';
@@ -38,7 +41,11 @@ export function wireTradeForm(form,{accounts,securities,book,original},validate)
   visible("actualPrincipal",margin&&el.side.value==="buy");
   visible("actualCreditInterest",margin&&el.side.value==="sell");
   for(const key of ['marginRatio','annualRate'])visible(key,margin,true);
-  const strategy=form.querySelector('.strategy-choice');if(strategy){const show=el.side.value==='buy'&&el.creditType.value!=='short';strategy.hidden=!show;strategy.querySelector('input').disabled=!show;}
+  const security=securities.find(s=>s.code===el.code.value.trim());
+  for(const choice of form.querySelectorAll('.strategy-choice')){
+   const show=el.side.value==='buy'&&el.creditType.value!=='short'&&(choice.dataset.strategyOption!=='etf-day'||(el.creditType.value==='cash'&&isEtf(security)));
+   choice.hidden=!show;const input=choice.querySelector('input');input.disabled=!show;if(!show)input.checked=false;
+  }
   const cashDay=el.dayType.value==='cash-day';
   const quick=form.querySelector('[data-quick-day-button]');if(quick)quick.hidden=!cashDay;
   const showPair=day&&(!cashDay||el.side.value==='sell');
