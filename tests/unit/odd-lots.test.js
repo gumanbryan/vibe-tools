@@ -4,12 +4,12 @@ import {createBook} from '../../src/storage/book.js';
 import {previewOddLotRepair} from '../../src/ledger/odd-lots.js';
 import {prepareTrades} from '../../src/performance/portfolio.js';
 const book=()=>{const b=createBook('personal','2026-11-01');b.accounts[0].profile.discountTenths='4';return b;};
-const trade=(b,id,extra={})=>({id,accountId:'default',date:'2026-11-25',code:'7717',side:'sell',creditType:'cash',marketType:'regular',qty:'23',price:'483',productType:'stock',ruleSnapshot:structuredClone(b.accounts[0].profile),...extra});
+const trade=(b,id,extra={})=>({id,accountId:'default',date:'2026-11-25',code:'A',side:'sell',creditType:'cash',marketType:'regular',qty:'17',price:'600',productType:'stock',ruleSnapshot:structuredClone(b.accounts[0].profile),...extra});
 test('repair changes independent odd lots without overwriting actual fees, financial inputs or the source book',()=>{
- const b=book();b.trades=[trade(b,'small'),trade(b,'actual',{qty:'3',price:'489',actualGrossFee:'2'}),trade(b,'large-value',{qty:'154',price:'475.5'}),trade(b,'regular',{qty:'1000'})];
+ const b=book();b.trades=[trade(b,'small'),trade(b,'actual',{qty:'5',price:'300',actualGrossFee:'2'}),trade(b,'large-value',{qty:'150',price:'500'}),trade(b,'regular',{qty:'1000'})];
  const original=structuredClone(b),r=previewOddLotRepair(b);
- assert.deepEqual(b,original);assert.equal(r.changes.length,3);assert.equal(r.feeSaving,'5');assert.equal(r.rebateReduction,'3');assert.equal(r.netSaving,'2');
- assert.equal(r.changes[0].afterFee,'15');assert.equal(r.changes[1].afterFee,'2');assert.equal(r.changes[2].beforeFee,r.changes[2].afterFee);
+ assert.deepEqual(b,original);assert.equal(r.changes.length,3);assert.equal(r.feeSaving,'6');assert.equal(r.rebateReduction,'3.6');assert.equal(r.netSaving,'2.4');
+ assert.equal(r.changes[0].afterFee,'14');assert.equal(r.changes[1].afterFee,'2');assert.equal(r.changes[2].beforeFee,r.changes[2].afterFee);
  for(let i=0;i<3;i++)assert.deepEqual(r.draft.trades[i],{...b.trades[i],marketType:'odd'});
  assert.deepEqual(r.draft.trades[3],b.trades[3]);assert.deepEqual(r.draft.accounts,b.accounts);
  assert.deepEqual(r.draft.allocations,b.allocations);
@@ -22,7 +22,7 @@ test('regular partial executions, day trades and credit records cannot be classi
  const r=previewOddLotRepair(b);assert.equal(r.changes.length,0);assert.equal(r.skipped.length,5);assert.deepEqual(r.draft,b);
 });
 test('odd-lot minimum 20 is lowered to 1, including snapshots while actual amounts and regular minimum stay intact',()=>{
- const b=book();b.accounts[0].profile.minOdd='20';b.trades=[trade(b,'odd',{marketType:'odd',qty:'3',price:'489'}),trade(b,'actual',{marketType:'odd',actualGrossFee:'19'}),trade(b,'regular',{qty:'1000'})];
+ const b=book();b.accounts[0].profile.minOdd='20';b.trades=[trade(b,'odd',{marketType:'odd',qty:'5',price:'300'}),trade(b,'actual',{marketType:'odd',actualGrossFee:'19'}),trade(b,'regular',{qty:'1000'})];
  const r=previewOddLotRepair(b);assert.equal(r.draft.accounts[0].profile.minOdd,'1');assert.equal(r.draft.accounts[0].profile.minRegular,'20');
  assert.equal(r.changes[0].afterFee,'2');assert.equal(r.changes[1].afterFee,'19');assert.equal(r.draft.trades[1].ruleSnapshot.minOdd,'1');
  assert.deepEqual(r.draft.trades[2],b.trades[2]);assert.equal(b.accounts[0].profile.minOdd,'20');
