@@ -75,7 +75,7 @@ export function positions(v) {
                `${credit[t.creditType]}${t.side === "buy" ? "買進" : "賣出"}`,
            ),
            num(t.qty),
-           num(t.price, 2),
+           `${num(t.price, 2)}<small class="block">${t.marketType==='odd'?'零股市場':'整股市場'}</small>`,
            d?.realizedProfit!=null?`<button class="value-link ${color(d.realizedProfit)}" data-action="realized-detail" data-id="${E(t.id)}">${signed(d.realizedProfit,2)} ↗</button>${(d.realizedParts??[]).some(p=>p.entryFeeEstimated||p.interestEstimated)?'<small class="block">含預估費用</small>':''}`:'—',
            d?.realizedProfit!=null?pct(d.realizedReturn):'—',
            d?.realizedProfit!=null?num(d.investedCapital,2):'—',
@@ -88,6 +88,6 @@ export function positions(v) {
          ];
        }),
    ),
-   `<div>${button("day-repair", "檢查當沖配對", "secondary")}${button("interest-policy", "本次颱風計息規則", "secondary")}${button("interest-review", "核對融資利息", "secondary")}${button("trade", "新增交易", "secondary")}</div>`,
+   `<div>${button("odd-lot-review", "檢查零股手續費", "secondary")}${button("day-repair", "檢查當沖配對", "secondary")}${button("interest-policy", "本次颱風計息規則", "secondary")}${button("interest-review", "核對融資利息", "secondary")}${button("trade", "新增交易", "secondary")}</div>`,
  )}${note("當沖必須指定類型並連結兩側成交。批次指定可在交易表單中設定，紀錄修訂會先顯示重算差異。")}`;
 }

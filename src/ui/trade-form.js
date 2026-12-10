@@ -46,6 +46,9 @@ export function wireTradeForm(form,{accounts,securities,book,original},validate)
    const show=el.side.value==='buy'&&el.creditType.value!=='short'&&(choice.dataset.strategyOption!=='etf-day'||(el.creditType.value==='cash'&&isEtf(security)));
    choice.hidden=!show;const input=choice.querySelector('input');input.disabled=!show;if(!show)input.checked=false;
   }
+  let oddHelp=form.querySelector('[data-odd-lot-help]');
+  if(!oddHelp){oddHelp=document.createElement('p');oddHelp.className='note';oddHelp.dataset.oddLotHelp='';el.marketType.closest('label').append(oddHelp);}
+  oddHelp.textContent=el.creditType.value==='cash'&&!el.dayType.value&&el.marketType.value==='regular'&&Number(el.qty.value)>0&&Number(el.qty.value)<1000&&!el.feeGroupId.value?'不足 1,000 股，目前選整股市場會套整股最低費；若為獨立零股委託，請改選零股市場。整股分批成交請按原委託記錄。':'';
   const cashDay=el.dayType.value==='cash-day';
   const quick=form.querySelector('[data-quick-day-button]');if(quick)quick.hidden=!cashDay;
   const showPair=day&&(!cashDay||el.side.value==='sell');
