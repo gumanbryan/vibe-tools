@@ -60,7 +60,7 @@ export function accounting(v) {
          E(r.month),
          E(v.book.accounts.find((a) => a.id === r.accountId)?.name),
          num(r.amount, 2),
-         E(r.expectedDate),
+         E(r.expectedDate??"日曆待補，請核對")+(r.expectedDateEstimated?'<small class="block">依已公布休市日推估</small>':''),
          rec ? num(rec.amount, 2) : "—",
          rec
            ? badge("已核對入帳", "mint")
@@ -75,6 +75,7 @@ export function accounting(v) {
    ),
    badge("未領到的折讓仍計入淨值"),
  )}
+ ${note("折讓預計次月 10 日退回；遇非交易日提前至最近交易日。待退折讓只列應收與淨值，確認實際入帳後才增加可交割現金。")}
  ${card(
    "交割行事曆",
    table(
