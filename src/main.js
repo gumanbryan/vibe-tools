@@ -1,3 +1,5 @@
+import {settlementFunding} from './ledger/settlement-funding.js';
+import {settlementWarning} from './ui/settlement-warning.js';
 import {previewOddLotRepair} from './ledger/odd-lots.js';
 import {buyStrategy,strategyName,isEtf,ETF_DAY} from './domain/strategies.js';
 import {setManualPrices,activeManualPrices} from './market/manual-prices.js';
@@ -272,6 +274,7 @@ function makeView() {
     maintenance,
     settlements,
     pendingSettlement,
+    settlementFunding:settlementFunding(b,latest),
     benchmarks,
     securityName: (code) =>
       m.securities.find((s) => s.code === code)?.name ?? "",
@@ -281,7 +284,7 @@ function makeView() {
 }
 function shell(content, page, title) {
   const hasBook = !!state.book;
-  return `<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-mark">${icon(1)}</span><div>日見<span>DAILY EQUITY</span></div></a><div class="nav-label">投資工作台</div><nav>${nav.map(([id, label], i) => `<a href="#${id}" class="nav-item ${id === page ? "active" : ""}">${icon(i)}<span>${label}</span>${id === "events" ? '<span class="nav-count" aria-hidden="true">●</span>' : ""}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="local-status"><span class="status-dot"></span>資料僅儲存於本機</div><p>你的投資紀錄，留在你的瀏覽器。</p><span class="version">DAILY EQUITY · v0.22</span></div></aside><div class="workspace"><header class="topbar"><span class="breadcrumb">投資工作台 <span>/</span> <strong>${E(title)}</strong></span><div class="topbar-right"><span class="status-pill"><span class="status-dot"></span>${state.book&&state.market&&activeManualPrices(state.book,state.market,state.date).length?"含手動暫估":"收盤資料"}</span><span class="avatar">${state.book?.demo ? "DE" : "ME"}</span></div></header><main><div class="page-header"><div><div class="eyebrow">YOUR DAILY INVESTMENT VIEW</div><h1>${E(title)}</h1><p>${page === "overview" ? "讓資產變化有跡可循，讓每一天的決策更清晰。" : ({ positions: "管理每個部位，記錄每一筆決策。", strategy: "追蹤處置股策略的買賣與自備資金報酬。", "etf-strategy": "獨立記錄 ETF 當沖交易，追蹤每單損益與報酬。", accounting: "釐清每一筆收付，看見完整的資產與負債。", market: "從大盤趨勢到產業輪動，掌握市場節奏。", events: "重要持股事件，以及需要你確認的權益。", settings: "讓帳務規則、資料與備份都在掌握之中。" }[page] ?? "建立你的每日投資工作台。")}</p></div>${hasBook ? `<div class="page-tools">${state.book.demo ? '<span class="badge lavender">模擬帳本</span>' : ""}<select id="account-select" aria-label="選擇帳戶"><option value="all">全部帳戶</option>${state.book.accounts.map((a) => `<option value="${E(a.id)}" ${state.account === a.id ? "selected" : ""}>${E(a.name)}</option>`).join("")}</select><input type="date" id="asof-date" aria-label="估值日期" value="${E(state.date)}" min="${E(state.book.openingDate)}" max="${taipeiToday()}">${["#settings", "#recovery"].includes(location.hash) ? "" : button("trade", "＋ 新增交易", "primary")}</div>` : ""}</div>${content}<footer><span>${E(marketStatusText(state.market))}</span><span>淨值含股利與費用 · 個人帳務不會上傳</span></footer></main></div>`;
+  return `<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-mark">${icon(1)}</span><div>日見<span>DAILY EQUITY</span></div></a><div class="nav-label">投資工作台</div><nav>${nav.map(([id, label], i) => `<a href="#${id}" class="nav-item ${id === page ? "active" : ""}">${icon(i)}<span>${label}</span>${id === "events" ? '<span class="nav-count" aria-hidden="true">●</span>' : ""}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="local-status"><span class="status-dot"></span>資料僅儲存於本機</div><p>你的投資紀錄，留在你的瀏覽器。</p><span class="version">DAILY EQUITY · v0.23</span></div></aside><div class="workspace"><header class="topbar"><span class="breadcrumb">投資工作台 <span>/</span> <strong>${E(title)}</strong></span><div class="topbar-right"><span class="status-pill"><span class="status-dot"></span>${state.book&&state.market&&activeManualPrices(state.book,state.market,state.date).length?"含手動暫估":"收盤資料"}</span><span class="avatar">${state.book?.demo ? "DE" : "ME"}</span></div></header><main><div class="page-header"><div><div class="eyebrow">YOUR DAILY INVESTMENT VIEW</div><h1>${E(title)}</h1><p>${page === "overview" ? "讓資產變化有跡可循，讓每一天的決策更清晰。" : ({ positions: "管理每個部位，記錄每一筆決策。", strategy: "追蹤處置股策略的買賣與自備資金報酬。", "etf-strategy": "獨立記錄 ETF 當沖交易，追蹤每單損益與報酬。", accounting: "釐清每一筆收付，看見完整的資產與負債。", market: "從大盤趨勢到產業輪動，掌握市場節奏。", events: "重要持股事件，以及需要你確認的權益。", settings: "讓帳務規則、資料與備份都在掌握之中。" }[page] ?? "建立你的每日投資工作台。")}</p></div>${hasBook ? `<div class="page-tools">${state.book.demo ? '<span class="badge lavender">模擬帳本</span>' : ""}<select id="account-select" aria-label="選擇帳戶"><option value="all">全部帳戶</option>${state.book.accounts.map((a) => `<option value="${E(a.id)}" ${state.account === a.id ? "selected" : ""}>${E(a.name)}</option>`).join("")}</select><input type="date" id="asof-date" aria-label="估值日期" value="${E(state.date)}" min="${E(state.book.openingDate)}" max="${taipeiToday()}">${["#settings", "#recovery"].includes(location.hash) ? "" : button("trade", "＋ 新增交易", "primary")}</div>` : ""}</div>${content}<footer><span>${E(marketStatusText(state.market))}</span><span>淨值含股利與費用 · 個人帳務不會上傳</span></footer></main></div>`;
 }
 function render() {
   try {
@@ -325,7 +328,7 @@ function render() {
         (backupDue(state.book, state.date)
           ? `<div class="backup-banner">建議先備份帳本：資料只保存在本機。 ${button("export", "匯出備份", "ghost")}</div>`
           : "") +
-        pages[page](v),
+        settlementWarning(v.settlementFunding,{asOf:state.date,today:taipeiToday()})+pages[page](v),
       page,
       title,
     );
@@ -618,7 +621,7 @@ function tradeForm(original) {
               num(preview.tradeDetails.find((t) => t.id === tx.id)?.tax, 2),
             ],
           ],
-        ) + note(preview.warnings.join("；")),
+        ) + settlementWarning(settlementFunding(draft,preview),{asOf:state.date,today:taipeiToday()}) + note(preview.warnings.join("；")),
         async () =>
           save(
             draft,
@@ -658,7 +661,7 @@ function dayTicketForm(initial={}){
     const details=preview.tradeDetails.filter(t=>t.id.startsWith(batchId+':'));
     const pairs=draft.allocations.filter(a=>a.closeTradeId.startsWith(batchId+':'));
     const trade=id=>draft.trades.find(t=>t.id===id);
-    dialog('確認當沖試算',table(['方向','成交價','股數','委託分組','原始手續費','交易稅'],details.map(t=>[t.side==='buy'?'買進':'賣出',num(t.price,2),num(t.qty),E((t.feeGroupId??'').split(':').at(-1)),num(t.grossFee,2),num(t.tax)]))+table(['買進價位','賣出價位','配對股數'],pairs.map(a=>[num(trade(a.openTradeId)?.price,2),num(trade(a.closeTradeId)?.price,2),num(a.qty)]))+note(`本次原始手續費 ${num(sum(details.map(t=>t.grossFee)))} 元；交易稅 ${num(sum(details.map(t=>t.tax)))} 元。預覽以估值日期 ${state.date} 為準，買進未賣完的部分會保留持股。`),async()=>save(draft,'新增當沖快速成交',`${input.date} ${input.code} ${details.length} 筆`),'確認套用');
+    dialog('確認當沖試算',settlementWarning(settlementFunding(draft,preview),{asOf:state.date,today:taipeiToday()})+table(['方向','成交價','股數','委託分組','原始手續費','交易稅'],details.map(t=>[t.side==='buy'?'買進':'賣出',num(t.price,2),num(t.qty),E((t.feeGroupId??'').split(':').at(-1)),num(t.grossFee,2),num(t.tax)]))+table(['買進價位','賣出價位','配對股數'],pairs.map(a=>[num(trade(a.openTradeId)?.price,2),num(trade(a.closeTradeId)?.price,2),num(a.qty)]))+note(`本次原始手續費 ${num(sum(details.map(t=>t.grossFee)))} 元；交易稅 ${num(sum(details.map(t=>t.tax)))} 元。預覽以估值日期 ${state.date} 為準，買進未賣完的部分會保留持股。`),async()=>save(draft,'新增當沖快速成交',`${input.date} ${input.code} ${details.length} 筆`),'確認套用');
   },'預覽當沖試算');
   read=wireDayTicket(form,state.book,batchId,validate);
 }

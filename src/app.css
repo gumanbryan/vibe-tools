@@ -1220,3 +1220,7 @@ dialog:has(.day-ticket-form) { width:min(1120px,96vw); }
 @media(max-width:1150px){.allocation-layout{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.allocation-body{grid-template-columns:1fr;gap:0;min-height:0}.allocation-donut{max-width:290px}.allocation-legend{max-height:245px}.allocation-nav{font-size:29px}}
 @media(max-width:850px){.allocation-layout{grid-template-columns:1fr}.allocation-body{grid-template-columns:minmax(210px,1fr) minmax(190px,1fr)}.allocation-sidebar{display:grid;grid-template-columns:1.2fr 1fr;align-items:start}.allocation-card{padding:20px}}
 @media(max-width:520px){.allocation-body,.allocation-sidebar{display:flex;flex-direction:column}.allocation-sidebar>.card{width:100%}.allocation-donut{max-width:310px}.allocation-legend{width:100%;max-height:none}.allocation-card{padding:18px}.allocation-card .card-head .btn{width:100%}.allocation-summary{padding:20px}.allocation-nav{font-size:34px}.allocation-stock strong{font-size:14px}}
+
+/* Settlement funding must remain visible above every investment page. */
+.settlement-warning{color:#b42318;background:#fff1f0;border:1px solid #f5b8b3;border-left:4px solid #d92d20;border-radius:10px;padding:13px 16px;margin:0 0 16px;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.settlement-warning strong{color:inherit}.settlement-warning small{display:block;font-size:12px}
