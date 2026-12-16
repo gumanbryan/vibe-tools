@@ -15,20 +15,22 @@ export function settlementFunding(book,snapshot){
   const days=cashDays.get(e.accountId);days.set(e.date,dec(days.get(e.date)??0).plus(amount));
  }
  const rows=settlementSchedule(snapshot.entries??[]),warnings=[];
+ const cents=n=>n.toDecimalPlaces(2);
+ const warning=(a,due,cash)=>({accountId:a.id,accountName:a.name,date:due,shortfall:cents(cash.neg()).toString(),amount:cents(cash.neg()).ceil().toString(),projectedCash:cash.toString()});
  for(const a of accounts){
   const schedule=rows.filter(r=>r.accountId===a.id),days=[...(cashDays.get(a.id)??[])].sort(([a],[b])=>a.localeCompare(b));
   let cash=dec(0),negativeSince=null;
-  for(const [day,amount] of days){cash=cash.plus(amount);if(cash.gte(0))negativeSince=null;else if(!negativeSince)negativeSince=day;}
-  if(cash.lt(0)){
+  for(const [day,amount] of days){cash=cash.plus(amount);if(cents(cash).gte(0))negativeSince=null;else if(!negativeSince)negativeSince=day;}
+  if(cents(cash).lt(0)){
    // Date-based settlement posting does not mean the bank payment was funded.
    // Keep a warning on and after the due day until an actual cash entry covers it.
    const due=schedule.find(r=>r.date>=negativeSince&&r.date<=date&&dec(r.amount).lt(0));
-   if(due){warnings.push({accountId:a.id,accountName:a.name,date:due.date,shortfall:cash.neg().toString(),amount:cash.neg().ceil().toString(),projectedCash:cash.toString()});continue;}
+   if(due){warnings.push(warning(a,due.date,cash));continue;}
   }
   for(const r of schedule.filter(r=>r.date>date)){
    cash=cash.plus(r.amount);
-   if(cash.lt(0)&&dec(r.amount).lt(0)){
-    warnings.push({accountId:a.id,accountName:a.name,date:r.date,shortfall:cash.neg().toString(),amount:cash.neg().ceil().toString(),projectedCash:cash.toString()});break;
+   if(cents(cash).lt(0)&&dec(r.amount).lt(0)){
+    warnings.push(warning(a,r.date,cash));break;
    }
   }
  }

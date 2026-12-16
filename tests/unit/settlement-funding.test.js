@@ -4,6 +4,7 @@ import {createBook} from '../../src/storage/book.js';
 import {valueAccount} from '../../src/performance/portfolio.js';
 import {settlementFunding} from '../../src/ledger/settlement-funding.js';
 import {settlementWarning} from '../../src/ui/settlement-warning.js';
+import {confirmRebate} from '../../src/ledger/rebates.js';
 import {applyOpeningAssets} from '../../src/storage/opening-assets.js';
 const dates=['2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-28','2026-12-29','2026-12-30','2026-12-31'];
 const market={calendar:{businessDates:dates},securities:[{code:'A',productType:'stock'}],bars:dates.map(date=>({date,code:'A',close:'100'})),events:[]};
@@ -50,4 +51,18 @@ test('the alert identifies Taipei 10AM, overdue status and historical views, and
  const before=settlementWarning(rows,{asOf:'2026-12-18',today:'2026-12-18',now:new Date('2026-12-18T01:59:59Z')});assert.match(before,/週五/);assert.match(before,/上午 10:00 前/);assert.match(before,/10,000/);assert.match(before,/請於/);assert.ok(!before.includes('<img'));
  const after=settlementWarning(rows,{asOf:'2026-12-18',today:'2026-12-18',now:new Date('2026-12-18T02:00:00Z')});assert.match(after,/請立即核對入金/);
  const old=settlementWarning(rows,{asOf:'2026-12-16',today:'2026-12-21'});assert.match(old,/以估值日 2026-12-16/);assert.ok(!old.includes('請立即'));assert.equal(settlementWarning([]),'');
+});
+
+test('expected or future-dated rebate receipts are unavailable until their actual receipt date',()=>{
+ const b=book();b.openingBalances=[{id:'rebate',accountId:'default',bucket:'rebateReceivable',amount:'10000'}];b.trades=[buy(b,'buy','2026-12-16')];
+ assert.equal(settlementFunding(b,snapshot(b,'2026-12-16'))[0].amount,'10000');
+ const paid=confirmRebate({id:'default:2026-11',accountId:'default',amount:'10000'},'10000','2026-12-17');assert.equal(paid.ok,true);b.rebateReceipts.push(paid.value);
+ assert.equal(settlementFunding(b,snapshot(b,'2026-12-16'))[0].amount,'10000');
+ assert.deepEqual(settlementFunding(b,snapshot(b,'2026-12-17')),[]);
+});
+
+test('sub-cent allocation residue neither adds an extra dollar nor creates a phantom shortage',()=>{
+ const b=book();b.trades=[buy(b,'buy','2026-12-16',{actualGrossFee:'0.000000000000000001'})];
+ assert.equal(settlementFunding(b,snapshot(b,'2026-12-16'))[0].amount,'10000');
+ b.accounts[0].openingCash='100000';assert.deepEqual(settlementFunding(b,snapshot(b,'2026-12-16')),[]);
 });

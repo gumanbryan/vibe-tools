@@ -246,7 +246,7 @@ function makeView() {
     };
   });
   const reminders = listReminders(b, m, state.date);
-  const rebates = result(groupRebates([...(latest?.tradeDetails ?? []),...openingRebateTrades(b).filter(x=>state.account==="all"||x.accountId===state.account)]));
+  const rebates = result(groupRebates([...(latest?.tradeDetails ?? []),...openingRebateTrades(b).filter(x=>state.account==="all"||x.accountId===state.account)],m.calendar));
   const maintenance = b.accounts.map((a) => ({
     name: a.name,
     result: valueAccount(b, m, state.date, a.id).value?.maintenance,
@@ -1096,7 +1096,7 @@ async function action(name, target) {
       const r = v.rebates.find((x) => x.id === target.dataset.id);
       dialog(
         "確認折讓實際入帳",
-        `<div class="form-grid">${field("date", "實際入帳日期", "date", state.date, "required")}${field("amount", "實際收到金額", "number", r.amount, 'min="0" step="0.01" required')}</div>${note("應收轉現金不再增加收益；只有估算與實收的差額影響損益。")}`,
+        `<div class="form-grid">${field("date", "實際入帳日期", "date", state.date, 'required max="' + taipeiToday() + '"')}${field("amount", "實際收到金額", "number", r.amount, 'min="0" step="0.01" required')}</div>${note("應收轉現金不再增加收益；只有估算與實收的差額影響損益。")}`,
         async (f) => {
           const b = structuredClone(state.book);
           b.rebateReceipts.push(
