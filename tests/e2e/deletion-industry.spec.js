@@ -32,7 +32,9 @@ test('delete an opening position without a download and restore after reload',as
  await page.reload();await page.getByRole('link',{name:'持股與交易',exact:true}).click();
  await page.locator('[data-action="delete-opening"]').click();
  await expect(page.getByRole('heading',{name:'確認刪除起始持股',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'確認刪除',exact:true}).click();await page.reload();
+ await page.getByRole('button',{name:'確認刪除',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'確認刪除起始持股',exact:true})).not.toBeVisible();
+ await expect(page.locator('[data-action="delete-opening"]')).toHaveCount(0);await page.reload();
  await expect(page.locator('[data-action="delete-opening"]')).toHaveCount(0);
  await page.getByRole('link',{name:'設定與備份',exact:true}).click();
  await page.getByRole('button',{name:'檢查與修正原始紀錄',exact:true}).click();
