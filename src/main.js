@@ -284,7 +284,7 @@ function makeView() {
 }
 function shell(content, page, title) {
   const hasBook = !!state.book;
-  return `<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-mark">${icon(1)}</span><div>日見<span>DAILY EQUITY</span></div></a><div class="nav-label">投資工作台</div><nav>${nav.map(([id, label], i) => `<a href="#${id}" class="nav-item ${id === page ? "active" : ""}">${icon(i)}<span>${label}</span>${id === "events" ? '<span class="nav-count" aria-hidden="true">●</span>' : ""}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="local-status"><span class="status-dot"></span>資料僅儲存於本機</div><p>你的投資紀錄，留在你的瀏覽器。</p><span class="version">DAILY EQUITY · v0.23</span></div></aside><div class="workspace"><header class="topbar"><span class="breadcrumb">投資工作台 <span>/</span> <strong>${E(title)}</strong></span><div class="topbar-right"><span class="status-pill"><span class="status-dot"></span>${state.book&&state.market&&activeManualPrices(state.book,state.market,state.date).length?"含手動暫估":"收盤資料"}</span><span class="avatar">${state.book?.demo ? "DE" : "ME"}</span></div></header><main><div class="page-header"><div><div class="eyebrow">YOUR DAILY INVESTMENT VIEW</div><h1>${E(title)}</h1><p>${page === "overview" ? "讓資產變化有跡可循，讓每一天的決策更清晰。" : ({ positions: "管理每個部位，記錄每一筆決策。", strategy: "追蹤處置股策略的買賣與自備資金報酬。", "etf-strategy": "獨立記錄 ETF 當沖交易，追蹤每單損益與報酬。", accounting: "釐清每一筆收付，看見完整的資產與負債。", market: "從大盤趨勢到產業輪動，掌握市場節奏。", events: "重要持股事件，以及需要你確認的權益。", settings: "讓帳務規則、資料與備份都在掌握之中。" }[page] ?? "建立你的每日投資工作台。")}</p></div>${hasBook ? `<div class="page-tools">${state.book.demo ? '<span class="badge lavender">模擬帳本</span>' : ""}<select id="account-select" aria-label="選擇帳戶"><option value="all">全部帳戶</option>${state.book.accounts.map((a) => `<option value="${E(a.id)}" ${state.account === a.id ? "selected" : ""}>${E(a.name)}</option>`).join("")}</select><input type="date" id="asof-date" aria-label="估值日期" value="${E(state.date)}" min="${E(state.book.openingDate)}" max="${taipeiToday()}">${["#settings", "#recovery"].includes(location.hash) ? "" : button("trade", "＋ 新增交易", "primary")}</div>` : ""}</div>${content}<footer><span>${E(marketStatusText(state.market))}</span><span>淨值含股利與費用 · 個人帳務不會上傳</span></footer></main></div>`;
+  return `<aside class="sidebar"><a class="brand" href="#overview"><span class="brand-mark">${icon(1)}</span><div>日見<span>DAILY EQUITY</span></div></a><div class="nav-label">投資工作台</div><nav>${nav.map(([id, label], i) => `<a href="#${id}" class="nav-item ${id === page ? "active" : ""}">${icon(i)}<span>${label}</span>${id === "events" ? '<span class="nav-count" aria-hidden="true">●</span>' : ""}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="local-status"><span class="status-dot"></span>資料僅儲存於本機</div><p>你的投資紀錄，留在你的瀏覽器。</p><span class="version">DAILY EQUITY · v0.24</span></div></aside><div class="workspace"><header class="topbar"><span class="breadcrumb">投資工作台 <span>/</span> <strong>${E(title)}</strong></span><div class="topbar-right"><span class="status-pill"><span class="status-dot"></span>${state.book&&state.market&&activeManualPrices(state.book,state.market,state.date).length?"含手動暫估":"收盤資料"}</span><span class="avatar">${state.book?.demo ? "DE" : "ME"}</span></div></header><main><div class="page-header"><div><div class="eyebrow">YOUR DAILY INVESTMENT VIEW</div><h1>${E(title)}</h1><p>${page === "overview" ? "讓資產變化有跡可循，讓每一天的決策更清晰。" : ({ positions: "管理每個部位，記錄每一筆決策。", strategy: "追蹤處置股策略的買賣與自備資金報酬。", "etf-strategy": "獨立記錄 ETF 當沖交易，追蹤每單損益與報酬。", accounting: "釐清每一筆收付，看見完整的資產與負債。", market: "從大盤趨勢到產業輪動，掌握市場節奏。", events: "重要持股事件，以及需要你確認的權益。", settings: "讓帳務規則、資料與備份都在掌握之中。" }[page] ?? "建立你的每日投資工作台。")}</p></div>${hasBook ? `<div class="page-tools">${state.book.demo ? '<span class="badge lavender">模擬帳本</span>' : ""}<select id="account-select" aria-label="選擇帳戶"><option value="all">全部帳戶</option>${state.book.accounts.map((a) => `<option value="${E(a.id)}" ${state.account === a.id ? "selected" : ""}>${E(a.name)}</option>`).join("")}</select><input type="date" id="asof-date" aria-label="估值日期" value="${E(state.date)}" min="${E(state.book.openingDate)}" max="${taipeiToday()}">${["#settings", "#recovery"].includes(location.hash) ? "" : button("trade", "＋ 新增交易", "primary")}</div>` : ""}</div>${content}<footer><span>${E(marketStatusText(state.market))}</span><span>淨值含股利與費用 · 個人帳務不會上傳</span></footer></main></div>`;
 }
 function render() {
   try {
@@ -727,14 +727,16 @@ function openingPositionForm(original) {
       wireOpeningPosition(form, state.book.accounts, validate,{openingDate:state.book.openingDate,calendar:state.market.calendar,original});
 }
 
-async function commitRepair(draft, kind, detail) {
-  const previous = await exportBackup(state.book);
-  const url = URL.createObjectURL(new Blob([previous], {type:"application/json"}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `daily-equity-before-repair-${Date.now()}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function commitRepair(draft, kind, detail, {backup = true} = {}) {
+  if (backup) {
+    const previous = await exportBackup(state.book);
+    const url = URL.createObjectURL(new Blob([previous], {type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `daily-equity-before-repair-${Date.now()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   recordAudit(draft, kind, detail);
   state.book = result(await state.store.save(draft, state.book.revision));
   state.cached = null;
@@ -995,8 +997,8 @@ async function action(name, target) {
         break;
       }
       const rows = [["紀錄",E(original.date??state.book.openingDate)+" · "+E(original.code)+" · "+num(original.qty)+"股"],["成交價／成本",num(original.price,2)],["一併移除的沖銷配對",String(linked)],["刪除前總淨資產",num(before.value?.at(-1)?.equity,2)],["刪除後總淨資產",num(after.value?.at(-1)?.equity,2)]];
-      dialog(collection === "trades" ? "確認刪除交易" : "確認刪除起始持股",table(["項目","內容"],rows)+note("費用、交割與歷史淨值會重新計算。確認後先下載完整備份，原紀錄保留在帳本修復頁，可恢復。")+(!after.ok?note("還有其他資料待修正："+after.errors.map(e=>e.message).join("；")):""),
-        async()=>commitRepair(draft,"刪除輸入紀錄",JSON.stringify({collection,id,before:original})),"備份並刪除");
+      dialog(collection === "trades" ? "確認刪除交易" : "確認刪除起始持股",table(["項目","內容"],rows)+note("費用、交割與歷史淨值會重新計算。原紀錄保留在本機，可從「設定與備份 → 帳本修復」恢復，不會下載備份檔。")+(!after.ok?note("還有其他資料待修正："+after.errors.map(e=>e.message).join("；")):""),
+        async()=>commitRepair(draft,"刪除輸入紀錄",JSON.stringify({collection,id,before:original}),{backup:false}),"確認刪除");
       break;
     }
     case "edit-trade":
@@ -1423,14 +1425,14 @@ async function action(name, target) {
     case "pause-record": {
       const collection = target.dataset.collection, id = target.dataset.id;
       const draft = pauseRecord(state.book, collection, id, newId());
-      dialog("暫停一筆紀錄", note(`將暫停「${RECOVERABLE[collection]}」${id}，以及連結它的沖銷配對。原始資料會保留，可隨時恢復。`) + note("請核對是否為剛才輸入的那一筆；確認後先下載完整備份。"),
-        async () => commitRepair(draft, "暫停原始紀錄", `${collection}:${id}`), "備份並暫停");
+      dialog("暫停一筆紀錄", note(`將暫停「${RECOVERABLE[collection]}」${id}，以及連結它的沖銷配對。原始資料會保留在本機，可隨時恢復。`) + note("請核對是否為剛才輸入的那一筆；確認後不會下載備份檔。"),
+        async () => commitRepair(draft, "暫停原始紀錄", `${collection}:${id}`, {backup:false}), "確認暫停");
       break;
     }
     case "restore-record": {
       const draft = restoreRecord(state.book, target.dataset.id);
       dialog("恢復已暫停的紀錄", note("恢復後重新納入計算；若原資料仍不完整，計算提示也會再次出現，仍可回到修復頁。"),
-        async () => commitRepair(draft, "恢復原始紀錄", target.dataset.id), "確認恢復");
+        async () => commitRepair(draft, "恢復原始紀錄", target.dataset.id, {backup:false}), "確認恢復");
       break;
     }
   }

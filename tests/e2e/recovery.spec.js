@@ -13,6 +13,7 @@ async function corrupt(page){
  await expect(page.getByRole('heading',{name:'帳務需要確認',exact:true})).toBeVisible();
 }
 test('existing blank principal cannot trap settings; reversible isolation restores dashboard',async({page})=>{
+ const downloads=[];page.on('download',d=>downloads.push(d));
  await corrupt(page);
  await page.getByRole('link',{name:'設定與備份',exact:true}).click();
  await expect(page.getByRole('button',{name:'匯出完整備份',exact:true})).toBeVisible();
@@ -20,11 +21,7 @@ test('existing blank principal cannot trap settings; reversible isolation restor
  await expect(page.getByRole('heading',{name:'帳本修復',exact:true})).toBeVisible();
  const row=page.getByRole('row').filter({hasText:'bad-opening'});
  await row.getByRole('button',{name:'暫停這筆紀錄',exact:true}).click();
- const [download]=await Promise.all([
-  page.waitForEvent('download'),
-  page.getByRole('button',{name:'備份並暫停',exact:true}).click(),
- ]);
- expect(download.suggestedFilename()).toContain('before-repair');
+ await page.getByRole('button',{name:'確認暫停',exact:true}).click();
  await page.getByRole('link',{name:'資產總覽',exact:true}).click();
  await expect(page.getByRole('heading',{name:'帳務待確認',exact:true})).toBeVisible();
  await page.getByRole('link',{name:'設定與備份',exact:true}).click();
@@ -34,6 +31,7 @@ test('existing blank principal cannot trap settings; reversible isolation restor
  await page.getByRole('button',{name:'確認恢復',exact:true}).click();
  await page.getByRole('link',{name:'資產總覽',exact:true}).click();
  await expect(page.getByRole('heading',{name:'帳務需要確認',exact:true})).toBeVisible();
+ expect(downloads).toHaveLength(0);
 });
 test('opening cash position can be repaired without losing other records',async({page})=>{
  await corrupt(page);
